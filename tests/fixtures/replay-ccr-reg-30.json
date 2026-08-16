@@ -1,0 +1,124 @@
+{
+  "_comment": "Replay fixture for CCR 2013 reg. 30. Hand-written to exercise the pipeline, not captured from a provider. Pass 1 and 2 agree on paragraphs (4) and (6); pass 3 disagrees about (6) and adds a paraphrase that must fail grounding. That mix is deliberate: a fixture where every pass agrees would never exercise scoring or rejection.",
+  "schema": {
+    "vars": [
+      {
+        "name": "contractType",
+        "type": { "kind": "enum", "values": ["service", "digitalContentNonTangible", "sales"] },
+        "description": "the kind of contract"
+      },
+      {
+        "name": "multipleGoodsDifferentDays",
+        "type": { "kind": "bool" },
+        "description": "multiple goods ordered in one order, some delivered on different days"
+      },
+      {
+        "name": "regularDeliveryDefinedPeriod",
+        "type": { "kind": "bool" },
+        "description": "regular delivery of goods during a defined period of more than one day"
+      }
+    ],
+    "decisions": [
+      {
+        "name": "periodRunsFrom",
+        "type": {
+          "kind": "enum",
+          "values": ["contractEntered", "lastGoodsPossession", "firstGoodsPossession"]
+        },
+        "description": "the event the 14-day cancellation period is measured from"
+      }
+    ]
+  },
+  "rulePasses": [
+    {
+      "rules": [
+        {
+          "quote": "(4) If the contract is a sales contract under which multiple goods are ordered by the consumer in one order but some are delivered on different days, the cancellation period ends at the end of 14 days after the day on which the last of the goods come into the physical possession of—",
+          "claimedClause": "30(4)",
+          "when": {
+            "node": "and",
+            "of": [
+              { "node": "atom", "atom": { "var": "contractType", "op": "eq", "value": "sales" } },
+              { "node": "atom", "atom": { "var": "multipleGoodsDifferentDays", "op": "eq", "value": true } }
+            ]
+          },
+          "then": { "periodRunsFrom": "lastGoodsPossession" }
+        },
+        {
+          "quote": "(6) If the contract is a sales contract for regular delivery of goods during a defined period of more than one day, the cancellation period ends at the end of 14 days after the day on which the first of the goods come into the physical possession of—",
+          "claimedClause": "30(6)",
+          "when": {
+            "node": "and",
+            "of": [
+              { "node": "atom", "atom": { "var": "contractType", "op": "eq", "value": "sales" } },
+              { "node": "atom", "atom": { "var": "regularDeliveryDefinedPeriod", "op": "eq", "value": true } }
+            ]
+          },
+          "then": { "periodRunsFrom": "firstGoodsPossession" }
+        }
+      ]
+    },
+    {
+      "rules": [
+        {
+          "quote": "(4) If the contract is a sales contract under which multiple goods are ordered by the consumer in one order but some are delivered on different days, the cancellation period ends at the end of 14 days after the day on which the last of the goods come into the physical possession of—",
+          "claimedClause": "30(4)",
+          "when": {
+            "node": "and",
+            "of": [
+              { "node": "atom", "atom": { "var": "contractType", "op": "eq", "value": "sales" } },
+              { "node": "atom", "atom": { "var": "multipleGoodsDifferentDays", "op": "eq", "value": true } }
+            ]
+          },
+          "then": { "periodRunsFrom": "lastGoodsPossession" }
+        },
+        {
+          "quote": "(6) If the contract is a sales contract for regular delivery of goods during a defined period of more than one day, the cancellation period ends at the end of 14 days after the day on which the first of the goods come into the physical possession of—",
+          "claimedClause": "30(6)",
+          "when": {
+            "node": "and",
+            "of": [
+              { "node": "atom", "atom": { "var": "contractType", "op": "eq", "value": "sales" } },
+              { "node": "atom", "atom": { "var": "regularDeliveryDefinedPeriod", "op": "eq", "value": true } }
+            ]
+          },
+          "then": { "periodRunsFrom": "firstGoodsPossession" }
+        }
+      ]
+    },
+    {
+      "rules": [
+        {
+          "quote": "(4) If the contract is a sales contract under which multiple goods are ordered by the consumer in one order but some are delivered on different days, the cancellation period ends at the end of 14 days after the day on which the last of the goods come into the physical possession of—",
+          "claimedClause": "30(4)",
+          "when": {
+            "node": "and",
+            "of": [
+              { "node": "atom", "atom": { "var": "contractType", "op": "eq", "value": "sales" } },
+              { "node": "atom", "atom": { "var": "multipleGoodsDifferentDays", "op": "eq", "value": true } }
+            ]
+          },
+          "then": { "periodRunsFrom": "lastGoodsPossession" }
+        },
+        {
+          "quote": "(6) If the contract is a sales contract for regular delivery of goods during a defined period of more than one day, the cancellation period ends at the end of 14 days after the day on which the first of the goods come into the physical possession of—",
+          "claimedClause": "30(6)",
+          "when": {
+            "node": "atom",
+            "atom": { "var": "regularDeliveryDefinedPeriod", "op": "eq", "value": true }
+          },
+          "then": { "periodRunsFrom": "firstGoodsPossession" }
+        },
+        {
+          "quote": "Where goods arrive over several days the period runs from the final delivery.",
+          "claimedClause": "30(4)",
+          "when": {
+            "node": "atom",
+            "atom": { "var": "multipleGoodsDifferentDays", "op": "eq", "value": true }
+          },
+          "then": { "periodRunsFrom": "lastGoodsPossession" }
+        }
+      ]
+    }
+  ]
+}
