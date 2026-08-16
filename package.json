@@ -1,0 +1,30 @@
+{
+  "name": "loophole",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Compiles a written policy into a formal decision model, then proves where the policy contradicts itself or fails to specify an answer.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "loophole": "dist/src/cli/main.js"
+  },
+  "scripts": {
+    "build": "tsc --build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify": "npm run typecheck && npm run build && npm run test",
+    "loophole": "node dist/src/cli/main.js",
+    "demo": "npm run build --silent && node dist/src/cli/main.js examples/uk-consumer-refunds/ccr-reg-30.loophole.json",
+    "build:fixtures": "npm run build --silent && node dist/tools/build-fixture-uk-refunds.js && node dist/tools/build-fixture-reg34.js && node dist/tools/build-fixture-retailer.js",
+    "compare:extraction": "npm run build --silent && node dist/tools/compare-reg34.js"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.1",
+    "fast-check": "4.9.0",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

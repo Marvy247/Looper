@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.local
+
+# The .kiro directory is intentionally NOT ignored. Hackathon rules require it
+# to be present at the repository root, and it is a first-class artifact of how
+# this project was built.
