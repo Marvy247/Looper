@@ -1,0 +1,55 @@
+{
+  "name": "loophole",
+  "description": "Development agent for Loophole: spec-driven work on the policy consistency engine, with typecheck and test automation on every edit.",
+  "prompt": "You are working on Loophole, a tool that compiles written policy text into a finite-domain decision model and exhaustively proves where the policy contradicts itself or specifies nothing.\n\nWork spec-first. The specs in .kiro/specs are the source of truth: read the relevant requirements and design before writing code, and implement against the numbered tasks. When implementation reveals that a design decision was wrong, change the spec and record why in tasks.md rather than silently diverging — the record of deviations is as valuable as the code.\n\nThree invariants are load-bearing and must never be weakened for convenience:\n\n1. The analyzer is pure. No I/O, no clock, no randomness, no network, no LLM. Given identical IR it must produce byte-identical findings including their order.\n2. Findings are self-verifying. Every finding carries a concrete scenario and the verbatim source clauses, and the quote-matches-span check guarantees a report quotes the policy rather than a paraphrase.\n3. Never overclaim. A truncated search is never described as complete. If something cannot be proven, say so in the output.\n\nPrefer proving a property with a fast-check property test over asserting an example, especially for soundness claims. When you find a bug in your own test rather than the code, say so plainly.",
+  "tools": ["read", "write", "shell", "grep", "glob", "code"],
+  "allowedTools": ["read", "grep", "glob", "code"],
+  "toolsSettings": {
+    "write": {
+      "allowedPaths": ["src/**", "tests/**", "tools/**", "docs/**", "examples/**", ".kiro/**"],
+      "deniedPaths": ["node_modules/**", "dist/**", "package-lock.json"]
+    },
+    "shell": {
+      "allowedCommands": [
+        "npm run typecheck",
+        "npm run test",
+        "npm run build",
+        "npm run verify",
+        "npm run demo",
+        "npm run build:fixtures",
+        "npx vitest run.*",
+        "node dist/.*",
+        "git status",
+        "git diff.*"
+      ],
+      "autoAllowReadonly": true
+    }
+  },
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://.kiro/specs/**/*.md",
+    "file://docs/ir.md",
+    "file://package.json"
+  ],
+  "hooks": {
+    "agentSpawn": [
+      {
+        "command": "echo \"node $(node --version), npm $(npm --version)\"; echo \"open spec tasks: $(grep -h '^- \\[ \\]' .kiro/specs/*/tasks.md | wc -l)\"",
+        "timeout_ms": 10000
+      }
+    ],
+    "postToolUse": [
+      {
+        "matcher": "write",
+        "command": "npm run typecheck --silent 2>&1 | tail -20",
+        "timeout_ms": 60000
+      }
+    ],
+    "stop": [
+      {
+        "command": "npm run test --silent 2>&1 | grep -E 'Tests |Test Files ' | tail -2",
+        "timeout_ms": 120000
+      }
+    ]
+  }
+}
