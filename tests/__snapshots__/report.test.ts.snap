@@ -1,0 +1,75 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renderReport — the fixture report > matches the committed snapshot 1`] = `
+"Loophole — policy consistency report
+
+  Policy   The Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013, reg. 30
+  Space    48 scenarios across 5 variables
+  Clauses  5 modelled
+
+CONTRADICTIONS (3)
+
+  1. Clauses 30(4) and 30(5) disagree on the event the 14-day cancellation period is measured from.
+
+     When all of the following hold:
+       - the kind of contract: sales
+       - regulation 31 (extended period) applies: no
+       - multiple goods ordered in one order, some delivered on different days: yes
+       - goods consist of multiple lots or pieces delivered on different days: yes
+
+     30(4) says periodRunsFrom = lastGoodsPossession
+       "(4) If the contract is a sales contract under which multiple goods are ordered by the consume ... ch the last of the goods come into the physical possession of—"
+
+     30(5) says periodRunsFrom = lastLotPossession
+       "(5) If the contract is a sales contract under which goods consisting of multiple lots or piec ... st of the lots or pieces come into the physical possession of—"
+
+     Affects 2 of 48 scenarios (4.2%).
+
+  2. Clauses 30(4) and 30(6) disagree on the event the 14-day cancellation period is measured from.
+
+     When all of the following hold:
+       - the kind of contract: sales
+       - regulation 31 (extended period) applies: no
+       - multiple goods ordered in one order, some delivered on different days: yes
+       - regular delivery of goods during a defined period of more than one day: yes
+
+     30(4) says periodRunsFrom = lastGoodsPossession
+       "(4) If the contract is a sales contract under which multiple goods are ordered by the consume ... ch the last of the goods come into the physical possession of—"
+
+     30(6) says periodRunsFrom = firstGoodsPossession
+       "(6) If the contract is a sales contract for regular delivery of goods during a defined period ... h the first of the goods come into the physical possession of—"
+
+     Affects 2 of 48 scenarios (4.2%).
+
+  3. Clauses 30(5) and 30(6) disagree on the event the 14-day cancellation period is measured from.
+
+     When all of the following hold:
+       - the kind of contract: sales
+       - regulation 31 (extended period) applies: no
+       - goods consist of multiple lots or pieces delivered on different days: yes
+       - regular delivery of goods during a defined period of more than one day: yes
+
+     30(5) says periodRunsFrom = lastLotPossession
+       "(5) If the contract is a sales contract under which goods consisting of multiple lots or piec ... st of the lots or pieces come into the physical possession of—"
+
+     30(6) says periodRunsFrom = firstGoodsPossession
+       "(6) If the contract is a sales contract for regular delivery of goods during a defined period ... h the first of the goods come into the physical possession of—"
+
+     Affects 2 of 48 scenarios (4.2%).
+
+GAPS (1)
+
+  1. Nothing determines the event the 14-day cancellation period is measured from when:
+       - regulation 31 (extended period) applies: yes
+
+     Affects 24 of 48 scenarios (50%).
+
+SEARCH
+
+  Rule pairs      10 examined, 10 searched, 0 cannot disagree, 0 resolved by precedence
+  Assignments     431 evaluated
+  Contradictions  exhaustive - no others exist in this model
+  Gaps            exhaustive - 100% of the scenario space examined
+  Verification    4 of 4 findings independently re-verified
+"
+`;
