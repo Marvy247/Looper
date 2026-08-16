@@ -1,0 +1,103 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`retailer fixture — the report reads for a non-expert > matches the committed snapshot 1`] = `
+"Loophole — policy consistency report
+
+  Policy   Northwind Supply Co. returns policy (synthetic example)
+  Space    360 scenarios across 3 variables
+  Clauses  8 modelled
+
+CONTRADICTIONS (5)
+
+  1. Clauses 2.2 and 5.1 disagree on how the refund is issued.
+
+     When all of the following hold:
+       - how the item was purchased: gift
+
+     2.2 says refundMethod = originalPayment
+       "2.2 Refunds are issued to the original payment method."
+
+     5.1 says refundMethod = storeCredit
+       "5.1 Purchases marked as a gift are refunded as store credit."
+
+     Affects 90 of 360 scenarios (25%).
+
+  2. Clauses 2.1 and 6.1 disagree on whether the return is accepted.
+
+     When all of the following hold:
+       - the condition the item arrived in: asDescribed
+       - how the item was purchased: finalSale
+       - days since delivery: day 1 to 30
+
+     2.1 says returnAccepted = yes
+       "2.1 Items that are as described may be returned within 30 days of delivery."
+
+     6.1 says returnAccepted = no
+       "6.1 Items marked final sale may not be returned."
+
+     Affects 30 of 360 scenarios (8.3%).
+
+  3. Clauses 4.1 and 6.1 disagree on whether the return is accepted.
+
+     When all of the following hold:
+       - the condition the item arrived in: faulty
+       - how the item was purchased: finalSale
+       - days since delivery: day 1 to 30
+
+     4.1 says returnAccepted = yes
+       "4.1 Faulty items may be returned within 30 days of delivery."
+
+     6.1 says returnAccepted = no
+       "6.1 Items marked final sale may not be returned."
+
+     Affects 30 of 360 scenarios (8.3%).
+
+  4. Clauses 2.1 and 3.2 disagree on whether the return is accepted.
+
+     When all of the following hold:
+       - the condition the item arrived in: asDescribed
+       - how the item was purchased: sale
+       - days since delivery: day 15 to 30
+
+     2.1 says returnAccepted = yes
+       "2.1 Items that are as described may be returned within 30 days of delivery."
+
+     3.2 says returnAccepted = no
+       "3.2 Sale items returned more than 14 days after delivery will not be accepted."
+
+     Affects 16 of 360 scenarios (4.4%).
+
+  5. Clauses 3.2 and 4.1 disagree on whether the return is accepted.
+
+     When all of the following hold:
+       - the condition the item arrived in: faulty
+       - how the item was purchased: sale
+       - days since delivery: day 15 to 30
+
+     3.2 says returnAccepted = no
+       "3.2 Sale items returned more than 14 days after delivery will not be accepted."
+
+     4.1 says returnAccepted = yes
+       "4.1 Faulty items may be returned within 30 days of delivery."
+
+     Affects 16 of 360 scenarios (4.4%).
+
+GAPS (1)
+
+  1. Nothing determines whether the return is accepted when:
+       - how the item was purchased: regular or gift
+       - days since delivery: day 31 to 45
+
+     Affects 60 of 360 scenarios (17%).
+
+SEARCH
+
+  Rule pairs      28 examined, 6 searched, 22 cannot disagree, 0 resolved by precedence
+  Assignments     2,943 evaluated
+  Contradictions  exhaustive - no others exist in this model
+  Gaps            exhaustive - 100% of the scenario space examined
+  Clause coverage 8 of 16 clauses modelled - the search is exhaustive over the model, not over the policy
+                  unmodelled: 1, 1.1, 2, 3, 3.1, 4, 5, 6
+  Verification    6 of 6 findings independently re-verified
+"
+`;

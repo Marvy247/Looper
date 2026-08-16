@@ -1,0 +1,23 @@
+Northwind Supply Co. — Returns Policy
+
+Clause 1. Scope
+1.1 This policy applies to all orders placed through our online store.
+
+Clause 2. Standard returns
+2.1 Items that are as described may be returned within 30 days of delivery.
+2.2 Refunds are issued to the original payment method.
+2.3 Customers pay return postage on items returned under clause 2.1.
+
+Clause 3. Sale items
+3.1 Items purchased in a sale must be returned within 14 days of delivery.
+3.2 Sale items returned more than 14 days after delivery will not be accepted.
+
+Clause 4. Faulty items
+4.1 Faulty items may be returned within 30 days of delivery.
+4.2 We pay return postage on faulty items.
+
+Clause 5. Gifts
+5.1 Purchases marked as a gift are refunded as store credit.
+
+Clause 6. Final sale
+6.1 Items marked final sale may not be returned.
