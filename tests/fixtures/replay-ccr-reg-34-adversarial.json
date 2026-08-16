@@ -1,0 +1,210 @@
+{
+  "_comment": "Adversarial replay fixture for CCR 2013 reg. 34. Hand-written to test Loophole's DEFENCES, not a provider's accuracy. Each pass mixes correct proposals with the failure modes language models actually exhibit: em-dashes normalised to hyphens, collapsed whitespace, paraphrase, invented enum values, and an ambiguous quote with a misleading clause claim. The schema matches the hand-authored control so the two models are comparable.",
+  "schema": {
+    "vars": [
+      { "name": "contractType", "type": { "kind": "enum", "values": ["sales", "other"] }, "description": "the kind of contract" },
+      { "name": "traderOfferedCollection", "type": { "kind": "bool" }, "description": "the trader offered to collect the goods" },
+      { "name": "consumerChoseEnhancedDelivery", "type": { "kind": "bool" }, "description": "the consumer chose delivery costing more than the cheapest common kind" },
+      { "name": "handlingBeyondNecessary", "type": { "kind": "bool" }, "description": "the goods were handled beyond what is necessary to establish their nature" },
+      { "name": "cancellationInfoProvided", "type": { "kind": "bool" }, "description": "the trader provided the required information on the right to cancel" }
+    ],
+    "decisions": [
+      { "name": "goodsRefund", "type": { "kind": "enum", "values": ["full", "reducedByDiminishedValue"] }, "description": "what the trader must reimburse for the goods" },
+      { "name": "deliveryRefund", "type": { "kind": "enum", "values": ["full", "cappedAtCheapest"] }, "description": "what the trader must reimburse for delivery" },
+      { "name": "deadlineRunsFrom", "type": { "kind": "enum", "values": ["goodsBackOrEvidenceOfReturn", "informedOfDecision"] }, "description": "the event the 14-day reimbursement deadline is measured from" },
+      { "name": "feeOnRefund", "type": { "kind": "enum", "values": ["prohibited"] }, "description": "whether a fee may be charged" }
+    ]
+  },
+  "rulePasses": [
+    {
+      "rules": [
+        {
+          "quote": "The trader must reimburse all payments, other than payments for delivery, received from the consumer, subject to paragraph (10).",
+          "claimedClause": "34(1)",
+          "when": { "node": "and", "of": [] },
+          "then": { "goodsRefund": "full" }
+        },
+        {
+          "quote": "unless the consumer expressly chose a kind of delivery costing more than the least expensive common and generally acceptable kind of delivery offered by the trader.",
+          "claimedClause": "34(2)",
+          "when": { "node": "atom", "atom": { "var": "consumerChoseEnhancedDelivery", "op": "eq", "value": false } },
+          "then": { "deliveryRefund": "full" }
+        },
+        {
+          "quote": "(3) In that case, the trader must reimburse any payment for delivery received from the consumer up to the amount",
+          "claimedClause": "34(3)",
+          "when": { "node": "atom", "atom": { "var": "consumerChoseEnhancedDelivery", "op": "eq", "value": true } },
+          "then": { "deliveryRefund": "cappedAtCheapest" }
+        },
+        {
+          "quote": "(8) The trader must not impose any fee on the consumer in respect of the reimbursement.",
+          "claimedClause": "34(8)",
+          "when": { "node": "and", "of": [] },
+          "then": { "feeOnRefund": "prohibited" }
+        },
+        {
+          "quote": "the trader may recover that amount from the consumer, up to the contract price.",
+          "claimedClause": "34(9)",
+          "when": {
+            "node": "and",
+            "of": [
+              { "node": "atom", "atom": { "var": "contractType", "op": "eq", "value": "sales" } },
+              { "node": "atom", "atom": { "var": "handlingBeyondNecessary", "op": "eq", "value": true } },
+              { "node": "atom", "atom": { "var": "cancellationInfoProvided", "op": "eq", "value": true } }
+            ]
+          },
+          "then": { "goodsRefund": "reducedByDiminishedValue" }
+        },
+        {
+          "_error": "em-dash normalised to a hyphen — the single most common quoting failure",
+          "quote": "(5) If the contract is a sales contract and the trader has not offered to collect the goods, the time is the end of 14 days after-",
+          "claimedClause": "34(5)",
+          "when": {
+            "node": "and",
+            "of": [
+              { "node": "atom", "atom": { "var": "contractType", "op": "eq", "value": "sales" } },
+              { "node": "atom", "atom": { "var": "traderOfferedCollection", "op": "eq", "value": false } }
+            ]
+          },
+          "then": { "deadlineRunsFrom": "goodsBackOrEvidenceOfReturn" }
+        }
+      ],
+      "precedence": [
+        {
+          "winnerClause": "34(9)",
+          "loserClause": "34(1)",
+          "overridingQuote": "subject to paragraph (10)"
+        }
+      ]
+    },
+    {
+      "rules": [
+        {
+          "quote": "The trader must reimburse all payments, other than payments for delivery, received from the consumer, subject to paragraph (10).",
+          "claimedClause": "34(1)",
+          "when": { "node": "and", "of": [] },
+          "then": { "goodsRefund": "full" }
+        },
+        {
+          "quote": "unless the consumer expressly chose a kind of delivery costing more than the least expensive common and generally acceptable kind of delivery offered by the trader.",
+          "claimedClause": "34(2)",
+          "when": { "node": "atom", "atom": { "var": "consumerChoseEnhancedDelivery", "op": "eq", "value": false } },
+          "then": { "deliveryRefund": "full" }
+        },
+        {
+          "quote": "(3) In that case, the trader must reimburse any payment for delivery received from the consumer up to the amount",
+          "claimedClause": "34(3)",
+          "when": { "node": "atom", "atom": { "var": "consumerChoseEnhancedDelivery", "op": "eq", "value": true } },
+          "then": { "deliveryRefund": "cappedAtCheapest" }
+        },
+        {
+          "quote": "(8) The trader must not impose any fee on the consumer in respect of the reimbursement.",
+          "claimedClause": "34(8)",
+          "when": { "node": "and", "of": [] },
+          "then": { "feeOnRefund": "prohibited" }
+        },
+        {
+          "quote": "the trader may recover that amount from the consumer, up to the contract price.",
+          "claimedClause": "34(9)",
+          "when": {
+            "node": "and",
+            "of": [
+              { "node": "atom", "atom": { "var": "contractType", "op": "eq", "value": "sales" } },
+              { "node": "atom", "atom": { "var": "handlingBeyondNecessary", "op": "eq", "value": true } },
+              { "node": "atom", "atom": { "var": "cancellationInfoProvided", "op": "eq", "value": true } }
+            ]
+          },
+          "then": { "goodsRefund": "reducedByDiminishedValue" }
+        },
+        {
+          "quote": "(5) If the contract is a sales contract and the trader has not offered to collect the goods, the time is the end of 14 days after—",
+          "claimedClause": "34(5)",
+          "when": {
+            "node": "and",
+            "of": [
+              { "node": "atom", "atom": { "var": "contractType", "op": "eq", "value": "sales" } },
+              { "node": "atom", "atom": { "var": "traderOfferedCollection", "op": "eq", "value": false } }
+            ]
+          },
+          "then": { "deadlineRunsFrom": "goodsBackOrEvidenceOfReturn" }
+        },
+        {
+          "_error": "paraphrase — plausible, fluent, and nowhere in the document",
+          "quote": "The trader must refund the consumer in full unless the goods were damaged by handling.",
+          "claimedClause": "34(1)",
+          "when": { "node": "atom", "atom": { "var": "handlingBeyondNecessary", "op": "eq", "value": false } },
+          "then": { "goodsRefund": "full" }
+        }
+      ],
+      "precedence": [
+        {
+          "winnerClause": "34(9)",
+          "loserClause": "34(1)",
+          "overridingQuote": "subject to paragraph (10)"
+        }
+      ]
+    },
+    {
+      "rules": [
+        {
+          "quote": "The trader must reimburse all payments, other than payments for delivery, received from the consumer, subject to paragraph (10).",
+          "claimedClause": "34(1)",
+          "when": { "node": "and", "of": [] },
+          "then": { "goodsRefund": "full" }
+        },
+        {
+          "quote": "(3) In that case, the trader must reimburse any payment for delivery received from the consumer up to the amount",
+          "claimedClause": "34(3)",
+          "when": { "node": "atom", "atom": { "var": "consumerChoseEnhancedDelivery", "op": "eq", "value": true } },
+          "then": { "deliveryRefund": "cappedAtCheapest" }
+        },
+        {
+          "quote": "the trader may recover that amount from the consumer, up to the contract price.",
+          "claimedClause": "34(9)",
+          "when": {
+            "node": "and",
+            "of": [
+              { "node": "atom", "atom": { "var": "contractType", "op": "eq", "value": "sales" } },
+              { "node": "atom", "atom": { "var": "handlingBeyondNecessary", "op": "eq", "value": true } },
+              { "node": "atom", "atom": { "var": "cancellationInfoProvided", "op": "eq", "value": true } }
+            ]
+          },
+          "then": { "goodsRefund": "reducedByDiminishedValue" }
+        },
+        {
+          "quote": "(5) If the contract is a sales contract and the trader has not offered to collect the goods, the time is the end of 14 days after—",
+          "claimedClause": "34(5)",
+          "when": {
+            "node": "and",
+            "of": [
+              { "node": "atom", "atom": { "var": "contractType", "op": "eq", "value": "sales" } },
+              { "node": "atom", "atom": { "var": "traderOfferedCollection", "op": "eq", "value": false } }
+            ]
+          },
+          "then": { "deadlineRunsFrom": "goodsBackOrEvidenceOfReturn" }
+        },
+        {
+          "_error": "invented outcome value: 'partial' is not in the deliveryRefund domain",
+          "quote": "unless the consumer expressly chose a kind of delivery costing more than the least expensive common and generally acceptable kind of delivery offered by the trader.",
+          "claimedClause": "34(2)",
+          "when": { "node": "atom", "atom": { "var": "consumerChoseEnhancedDelivery", "op": "eq", "value": false } },
+          "then": { "deliveryRefund": "partial" }
+        },
+        {
+          "_error": "collapsed whitespace: an extra space inside the quote",
+          "quote": "(8) The trader must not impose any  fee on the consumer in respect of the reimbursement.",
+          "claimedClause": "34(8)",
+          "when": { "node": "and", "of": [] },
+          "then": { "feeOnRefund": "prohibited" }
+        },
+        {
+          "_error": "ambiguous quote appearing in both (2) and (3), with a clause claim that contains neither",
+          "quote": "the least expensive common and generally acceptable kind of delivery offered by the trader",
+          "claimedClause": "34(9)",
+          "when": { "node": "atom", "atom": { "var": "consumerChoseEnhancedDelivery", "op": "eq", "value": true } },
+          "then": { "deliveryRefund": "cappedAtCheapest" }
+        }
+      ]
+    }
+  ]
+}
