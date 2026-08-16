@@ -13,7 +13,7 @@
 ## Architecture boundaries
 
 ```
-policy text ──[extractor]──> Rule IR ──[analyzer]──> Findings ──> CLI / dashboard
+policy text ──[extractor]──> Rule IR ──[analyzer]──> Findings ──> CLI report
                 (fuzzy)      (typed,      (exact,
                              committed)   deterministic)
 ```

@@ -146,7 +146,8 @@ project's go/no-go.
         language using variable descriptions, followed by each involved clause
         label and verbatim quote.
   - [x] 9.2 Render `dayOffset` conditions in day-relative language.
-  - [x] 9.3 Emit a machine-readable JSON report alongside, for the dashboard.
+  - [x] 9.3 Emit a machine-readable JSON report alongside, so the findings are
+        consumable by CI or any future interface.
   - [x] 9.4 Include the completeness statement: pairs examined, assignments
         evaluated, and whether contradiction and gap searches were exhaustive.
   - [x] 9.5 Snapshot test the rendered output for the bundled fixture.

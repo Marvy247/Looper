@@ -42,8 +42,8 @@ in the product assumes this domain.
    "needs review," not as a finding.
 
 4. **Runs offline, free.** Compiled models for all bundled examples are committed
-   to the repository. The solver, the CLI, and the dashboard must work end to end
-   with no API key and no network access. LLM extraction is an enhancement.
+   to the repository. The solver and the CLI must work end to end with no API key
+   and no network access. LLM extraction is an enhancement.
 
 5. **Graceful failure.** Pointed at a document it cannot parse, Loophole reports
    what it could and could not extract. It never fabricates rules to fill gaps.
@@ -54,12 +54,19 @@ in the product assumes this domain.
 - A full SMT/first-order solver. The IR is intentionally finite-domain.
 - Multi-jurisdiction conflict-of-laws analysis.
 - Policy authoring or drafting features.
+- **A web dashboard.** Considered and dropped. A report is read once and acted on, and the
+  terminal renderer already presents the scenario, the quoted clauses, and the completeness
+  statement — which is the whole content. Building a UI would have consumed the time that went
+  into the second statutory fixture and the per-decision-field gap fix, both of which improved
+  what the tool actually finds. The CLI emits a machine-readable report via `--json`, so a UI
+  remains possible without changing the engine.
 
 ## Definition of done for the hackathon
 
 A judge clones the repo, runs one install command and one CLI command with no
 API key, and watches Loophole find a real contradiction in a bundled real-world
-policy — then opens the dashboard and clicks through to the quoted clauses.
+policy — with the conflicting clauses quoted verbatim beside the scenario, so the
+finding can be checked by reading rather than by trusting the tool.
 
 ## Stretch goal (build only after the above is solid)
 
