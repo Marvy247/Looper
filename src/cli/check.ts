@@ -72,7 +72,12 @@ export function runCheck(options: CheckOptions, out: Writer, errOut: Writer): nu
     );
   }
 
-  return report.findings.length === 0 ? EXIT.CLEAN : EXIT.FINDINGS;
+  // Only contradictions and gaps are defects. A resolved overlap means the policy stated its own
+  // priority — that is the document working correctly, and a CI gate must not fail on it. Counting
+  // every finding as a failure would make a well-drafted policy indistinguishable from a broken one,
+  // which is precisely the distinction this tool exists to draw.
+  const defects = report.findings.filter((f) => f.kind !== 'resolvedOverlap').length;
+  return defects === 0 ? EXIT.CLEAN : EXIT.FINDINGS;
 }
 
 export type Writer = (text: string) => void;

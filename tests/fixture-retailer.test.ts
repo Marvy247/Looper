@@ -201,3 +201,66 @@ describe('retailer fixture — segmentation of a prose contract', () => {
     expect(byLabel.get('6.1')).toBe(2);
   });
 });
+
+describe('the amended policy — the same document, fixed', () => {
+  const AMENDED_PATH = join(DIR, 'northwind-returns-amended.loophole.json');
+
+  function loadAmended(): ValidatedModel {
+    const parsed = deserialize(readFileSync(AMENDED_PATH, 'utf8'));
+    if (!parsed.ok) throw new Error('amended fixture failed to parse');
+    const validation = validateModel(parsed.value);
+    if (!validation.ok) {
+      throw new Error(`amended fixture invalid: ${validation.error.map((e) => e.code).join(', ')}`);
+    }
+    return validation.value;
+  }
+
+  it('loads with a stable hash', () => {
+    expect(hashModel(loadAmended().model)).toBe(
+      '63b79bb0f543228308373d3799c5b600a5e62d7d91df7b8b4462139141e0cfc7',
+    );
+  });
+
+  it('turns every contradiction into a resolved overlap, and closes the gap', () => {
+    // The whole point of the pair: the tool must reward a fix, not merely complain. Same scenario
+    // space, same collisions — but the amended text says which clause wins, so none are defects.
+    const { report, failures } = analyzeVerified(loadAmended());
+    expect(failures).toEqual([]);
+    expect(report.findings.filter((f) => f.kind === 'contradiction')).toEqual([]);
+    expect(report.findings.filter((f) => f.kind === 'gap')).toEqual([]);
+    expect(report.findings.filter((f) => f.kind === 'resolvedOverlap')).toHaveLength(5);
+  });
+
+  it('resolves exactly the collisions the original reports as defects', () => {
+    const broken = analyzeVerified(load())
+      .report.findings.filter((f) => f.kind === 'contradiction')
+      .map((f) => f.ruleIds.join())
+      .sort();
+    const resolved = analyzeVerified(loadAmended())
+      .report.findings.filter((f) => f.kind === 'resolvedOverlap')
+      .map((f) => f.ruleIds.join())
+      .sort();
+    expect(resolved).toEqual(broken);
+  });
+
+  it('grounds every override in the amended text, quoting the language that grants it', () => {
+    // Precedence is only ever asserted where the document says so. The amended clauses carry
+    // "Notwithstanding ..."; the validator checks each quote against its span.
+    const validated = loadAmended();
+    const doc = validated.model.docs[0];
+    expect(validated.model.precedence).toHaveLength(5);
+    for (const p of validated.model.precedence) {
+      expect(p.source.quote).toContain('Notwithstanding');
+      const { start, end } = p.source.span;
+      expect(doc?.text.slice(start, end)).toBe(p.source.quote);
+    }
+  });
+
+  it('closes the post-30-day silence with a clause that says so', () => {
+    const validated = loadAmended();
+    const closing = validated.model.rules.find((r) => r.id === 'c2-4');
+    expect(closing).toBeDefined();
+    expect(closing?.source.quote).toContain('No return is accepted more than 30 days');
+    expect(closing?.then).toEqual({ returnAccepted: 'no' });
+  });
+});

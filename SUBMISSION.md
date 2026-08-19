@@ -48,7 +48,8 @@ Loophole makes both machine-checkable.
   defect.
 - **Independent re-verification** of every finding, by code separate from the search.
 - **Deterministic and offline** — byte-identical output, zero runtime dependencies, no API key.
-- **CI-ready exit codes** — 0 clean, 1 findings, 2 bad input, 3 internal error.
+- **CI-ready exit codes** — 0 clean, 1 defects found, 2 bad input, 3 internal error. A collision the
+  policy itself resolves is not a defect, so a well-drafted document passes the gate.
 - **Clause coverage**, so an exhaustive search of a partial model is never mistaken for one of the
   whole policy.
 - **Extraction from prose** (optional, your own key) — every rule must be grounded in verbatim text or
@@ -93,12 +94,13 @@ git clone https://github.com/Marvy247/Looper.git
 cd Looper && npm install && npm run build && npm run demo
 ```
 
-`npm run demo` prints three genuine contradictions in real UK legislation, clauses quoted. Two more
-examples:
+`npm run demo` prints three genuine contradictions in real UK legislation, clauses quoted. The
+clearest demonstration is the before/after pair — a retailer policy, then the same policy amended:
 
 ```bash
-node dist/src/cli/main.js check examples/retailer-returns/northwind-returns.loophole.json
-node dist/src/cli/main.js check examples/uk-consumer-refunds/ccr-reg-34.loophole.json
+node dist/src/cli/main.js check examples/retailer-returns/northwind-returns.loophole.json          # 5 contradictions + a gap, exit 1
+node dist/src/cli/main.js check examples/retailer-returns/northwind-returns-amended.loophole.json  # 5 resolved overlaps, exit 0
+node dist/src/cli/main.js check examples/uk-consumer-refunds/ccr-reg-34.loophole.json              # well-drafted law, exit 0
 ```
 
 ---
@@ -117,7 +119,7 @@ Covered in the README. Requires **Node 20+** and nothing else.
 
 ```bash
 npm install && npm run build
-npm run verify     # typecheck, build, 416 tests across 23 files
+npm run verify     # typecheck, build, 423 tests across 23 files
 ```
 
 Everything runs offline; no credentials needed, including for extraction (driven by committed replay
@@ -138,7 +140,7 @@ the IR is finite-domain by design, and findings are structural — not legal adv
 
 ## Test credentials
 
-**None required.** No authentication, no accounts, no server. Every example and all 416 tests run
+**None required.** No authentication, no accounts, no server. Every example and all 423 tests run
 offline.
 
 Extraction optionally uses your own OpenAI-compatible endpoint via `LOOPHOLE_API_KEY`, but judges

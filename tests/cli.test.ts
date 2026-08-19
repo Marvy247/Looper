@@ -60,6 +60,30 @@ describe('CLI', () => {
     expect(runCli([FIXTURE]).status).toBe(1);
   });
 
+  it('exits 0 for a policy whose collisions are all resolved by its own text', () => {
+    // A resolved overlap is the document working correctly, not a defect. Failing a CI gate on it
+    // would make a well-drafted policy indistinguishable from a broken one.
+    const amended = join(
+      ROOT,
+      'examples',
+      'retailer-returns',
+      'northwind-returns-amended.loophole.json',
+    );
+    const run = runCli([amended]);
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('RESOLVED OVERLAPS (5)');
+    expect(run.stdout).not.toContain('CONTRADICTIONS');
+
+    // And the same policy before amendment fails the gate.
+    const broken = join(ROOT, 'examples', 'retailer-returns', 'northwind-returns.loophole.json');
+    expect(runCli([broken]).status).toBe(1);
+  });
+
+  it('exits 0 for the well-drafted statutory provision', () => {
+    const reg34 = join(ROOT, 'examples', 'uk-consumer-refunds', 'ccr-reg-34.loophole.json');
+    expect(runCli([reg34]).status).toBe(0);
+  });
+
   it('exits 2 on a missing file, naming the path', () => {
     const run = runCli(['does-not-exist.json']);
     expect(run.status).toBe(2);

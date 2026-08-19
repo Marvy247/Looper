@@ -107,11 +107,14 @@ Analyze the bundled real-world example:
 npm run demo
 ```
 
-Three examples ship. Start with the one closest to everyday work:
+Four examples ship. Start with the pair that shows the workflow:
 
 ```bash
-# A retailer's returns page: five contradictions and a gap a customer would hit
+# A retailer's returns page: five contradictions and a gap. Exits 1.
 node dist/src/cli/main.js check examples/retailer-returns/northwind-returns.loophole.json
+
+# The same policy, amended: five resolved overlaps, no defects. Exits 0.
+node dist/src/cli/main.js check examples/retailer-returns/northwind-returns-amended.loophole.json
 
 # Three genuine contradictions in real legislation
 node dist/src/cli/main.js check examples/uk-consumer-refunds/ccr-reg-30.loophole.json
@@ -119,6 +122,10 @@ node dist/src/cli/main.js check examples/uk-consumer-refunds/ccr-reg-30.loophole
 # A well-drafted provision: one collision, resolved by the document's own override
 node dist/src/cli/main.js check examples/uk-consumer-refunds/ccr-reg-34.loophole.json
 ```
+
+The first pair is the workflow: find the defects, amend the policy, and watch the same collisions
+come back as *resolved* because the document now says which clause governs. The exit code flips from
+1 to 0. A tool that only complains is a nuisance.
 
 The legislation carries the evidential weight — reg. 30's contradictions are real defects in text
 nobody wrote for this project's benefit, and reg. 34 proves the tool distinguishes a sound document
@@ -157,7 +164,7 @@ A bare path means `check`, so the simplest invocation stays the shortest.
 
 | Code | Meaning |
 |---|---|
-| `0` | Clean — no contradictions, no gaps (or a fully reviewed model) |
+| `0` | Clean — no contradictions and no gaps. Resolved overlaps are not defects |
 | `1` | Findings present, or review incomplete |
 | `2` | Bad input (unreadable, unparseable, or failed validation) |
 | `3` | Internal error — a finding failed independent re-verification |
@@ -221,7 +228,7 @@ npm run verify     # typecheck, build, then the full suite
 npm test           # tests only
 ```
 
-**416 tests across 23 files.** No credentials or fixtures beyond the repository are
+**423 tests across 23 files.** No credentials or fixtures beyond the repository are
 required — everything runs offline, including the extraction pipeline.
 
 What the suite covers, beyond the obvious unit tests:
@@ -396,10 +403,10 @@ src/
   report/                      pure rendering
   cli/                         check, extract, approve; argument handling and I/O
 examples/uk-consumer-refunds/  statutory source text, attribution, two compiled models
-examples/retailer-returns/     synthetic retailer policy, notice, compiled model
+examples/retailer-returns/     synthetic retailer policy (original + amended), notice, models
 tools/                         fixture builders and the extraction comparison
 docs/                          IR reference, both go/no-go logs, dependency decisions
-tests/                         416 tests, including committed replay fixtures
+tests/                         423 tests, including committed replay fixtures
 ```
 
 ## Documentation

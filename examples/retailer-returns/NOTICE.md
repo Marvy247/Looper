@@ -32,13 +32,23 @@ findings. Treat it as an illustration of the everyday case, and
 
 ## What Loophole reports
 
-Run it:
+Two variants ship, and the pair is the point:
 
 ```bash
 node dist/src/cli/main.js check examples/retailer-returns/northwind-returns.loophole.json
+node dist/src/cli/main.js check examples/retailer-returns/northwind-returns-amended.loophole.json
 ```
 
-The interesting ones, in the order a customer would meet them:
+The original is what a real returns page looks like: **five contradictions and a silence**, none of
+them deliberate. The amended version is the same policy after an author fixes it — "notwithstanding"
+language added where clauses compete, and one new clause closing the silence. Loophole then reports
+**five resolved overlaps and no defects**, and the exit code flips from 1 to 0.
+
+That pair matters more than either half. A tool that only complains is a nuisance; a tool that
+confirms a fix is usable. The clauses still collide in the amended policy — the difference is that
+the document now says which one governs.
+
+The interesting findings in the original, in the order a customer would meet them:
 
 **A sale item that is also faulty.** Clause 3.2 refuses returns of sale items after 14 days;
 clause 4.1 accepts faulty returns for 30. Between day 15 and day 30 the two clauses give opposite
