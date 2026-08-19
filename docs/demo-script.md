@@ -1,163 +1,241 @@
-# Demo script — 3 minutes
+# Demo video — step-by-step recording guide
 
-Word-for-word narration with verified commands. Every command was run and produces the output
-described; timings are measured.
+Eight shots. For each one: **what to run**, **what appears**, **what to say**. Nothing to type from
+memory — every command is a script in `demo/`.
 
-**Narration: ~440 words.** At 150 wpm that is ~2:55. Don't rush — the reveals need a beat of silence.
-
----
-
-## Before recording
-
-```bash
-npm install && npm run build && npm link
-```
-
-`npm link` puts `loophole` on PATH so commands read cleanly on screen. Terminal at 16–18pt minimum.
-Clear scrollback between commands.
-
-Prepare a tampered copy for the 2:00 beat:
-
-```bash
-cp examples/retailer-returns/northwind-returns.loophole.json /tmp/tampered.json
-sed -i 's/2.2 Refunds are issued to the original payment method./2.2 Refunds are issued to store credit only./' /tmp/tampered.json
-```
+Target: under 3 minutes. The narration below is ~430 words, which is about 2 minutes 50 at a normal
+speaking pace.
 
 ---
 
-## 0:00 – 0:20 · The problem  (50 words)
+## Step 1 — Set up (do this once, before recording)
 
-**Screen:** `examples/retailer-returns/source/northwind-returns-policy.txt`, scrolled once slowly.
+```bash
+bash demo/00-setup.sh
+```
 
-> "A returns policy. Six clauses, written at different times, each one reasonable. Two of them
-> contradict each other, and reading it won't tell you — three conditions produce three hundred and
-> sixty possible situations, and you'll check four."
+This installs, builds, links the `loophole` command, prepares the tampered file for shot 6, and then
+**checks all eight shots work**. It prints `ok` for each. If anything says `FAIL`, fix that before
+recording.
+
+Then:
+
+- Make your terminal font big — 16pt minimum, 18pt is better. Judges may watch on a laptop.
+- Maximise the terminal window.
+- Have a second window or tab with your editor open, for shot 7.
 
 ---
 
-## 0:20 – 1:00 · A finding you can check yourself  (105 words)
+## Step 2 — How to record (read this, it makes everything easier)
 
+**Record the screen silently first. Add your voice afterwards.**
+
+Do not try to talk and type at the same time — it takes many attempts and sounds rushed. Instead:
+
+1. Record yourself running the eight scripts in order, pausing a couple of seconds on each output.
+   Don't speak. If you fumble, just run the script again; you'll trim it later.
+2. Then play the recording back and record a voiceover on top, reading the narration below.
+
+Any screen recorder works (OBS, QuickTime, SimpleScreenRecorder, Loom). Loom does screen and voice
+together with a re-record button, which is the easiest if you're unsure.
+
+---
+
+## The eight shots
+
+Each shot: run the command, wait for output, **pause 2 seconds**, then move on.
+
+---
+
+### Shot 1 — The problem
+
+**Run:**
 ```bash
-loophole check examples/retailer-returns/northwind-returns.loophole.json | head -20
+bash demo/01-the-policy.sh
 ```
 
-*Two seconds of silence on the output.*
+**What appears:** a returns policy. Six clauses, plain English. Scroll slowly through it once.
 
-> "Five contradictions. Clause 2.2 refunds to the original payment method. Clause 5.1 gives store
-> credit for gifts. Both apply to every gift purchase — a quarter of all situations — and the policy
-> never says which wins.
+**Say:**
+
+> "This is a returns policy. Six clauses, written at different times, each one perfectly reasonable.
+> Two of them contradict each other — and reading it won't tell you, because three conditions produce
+> three hundred and sixty possible situations, and you'll check four of them."
+
+**Why this shot exists:** the viewer has to see that the input is ordinary prose, not code.
+
+---
+
+### Shot 2 — A contradiction, quoted
+
+**Run:**
+```bash
+bash demo/02-contradiction.sh
+```
+
+**What appears:** `CONTRADICTIONS (5)` and the first one in full, with both clauses quoted.
+
+**Say:**
+
+> "Five contradictions. Here's the first. Clause 2.2 says refunds go to the original payment method.
+> Clause 5.1 says gifts are refunded as store credit. Both apply to every gift purchase — a quarter of
+> all situations — and the policy never says which one wins.
 >
-> It gives you the exact scenario and both clauses word for word. You don't trust the tool. You check
-> it by reading."
+> Look at what it gives you: the exact scenario, and both clauses word for word. You don't have to
+> trust the tool. You check it by reading."
 
-```bash
-loophole check examples/retailer-returns/northwind-returns.loophole.json | sed -n '/^GAPS/,/Affects/p'
-```
-
-> "And this one is a silence. After day 30, nothing in the policy says whether a return is accepted
-> at all. Clause 2.1 grants the right up to day 30 and just stops."
+**Point at** the two quoted clause lines while you say the last sentence.
 
 ---
 
-## 1:00 – 1:35 · Fix the policy, and the tool agrees  (95 words)
+### Shot 3 — A silence
 
-**This is the beat that matters.** Show the amended source file briefly — the added
-"Notwithstanding clause 2.1" and the new clause 2.4 — then:
-
+**Run:**
 ```bash
-loophole check examples/retailer-returns/northwind-returns-amended.loophole.json | head -12
-echo "exit code: $?"
+bash demo/03-gap.sh
 ```
 
-> "Here's the same policy after an author fixes it. Clause 4.1 now says 'notwithstanding clauses 3.2
+**What appears:** one gap — nothing determines whether a return is accepted after day 30.
+
+**Say:**
+
+> "And this one is a silence. After day 30, nothing in the policy says whether a return is accepted at
+> all. Clause 2.1 grants the right up to day 30, and then just stops."
+
+---
+
+### Shot 4 — Fix the policy, and the tool agrees ⭐
+
+**This is the most important shot in the video. Never cut it.**
+
+**Run:**
+```bash
+bash demo/04-fixed.sh
+```
+
+**What appears:** first the amended clauses (with "Notwithstanding..." added), then the report:
+`RESOLVED OVERLAPS (5)` — and at the bottom, the two exit codes side by side.
+
+**Say:**
+
+> "Now here's the same policy after someone fixes it. Clause 4.1 now says 'notwithstanding clauses 3.2
 > and 6.1'. A new clause closes the thirty-day silence.
 >
-> Five contradictions became five *resolved overlaps*. The clauses still collide — the policy now says
-> which one governs, so none of them are defects. And the exit code flips from one to zero: this
-> policy passes CI. Loophole rewards a fix, it doesn't just complain."
+> Five contradictions became five *resolved overlaps*. The clauses still collide — but the policy now
+> says which one governs, so none of them are defects any more. And the exit code goes from one to
+> zero. This policy passes CI.
+>
+> Loophole rewards a fix. It doesn't just complain."
+
+**Point at** the `exit code before the fix: 1   exit code after the fix: 0` line. That's the moment.
 
 ---
 
-## 1:35 – 2:00 · It works on text nobody wrote for us  (75 words)
+### Shot 5 — Real law
 
+**Run:**
 ```bash
-loophole check examples/uk-consumer-refunds/ccr-reg-30.loophole.json \
-  | sed -n '/2\. Clauses 30(4) and 30(6)/,/Affects/p'
+bash demo/05-legislation.sh
 ```
 
-> "Same engine, real law — the UK Consumer Contracts Regulations. Paragraph 4 measures a cancellation
-> deadline from the **last** delivery. Paragraph 6 measures it from the **first**. A subscription
-> ordered in one go, arriving over several days, satisfies both. Nothing says which governs.
+**What appears:** one contradiction from the UK Consumer Contracts Regulations 2013.
+
+**Say:**
+
+> "Same engine, real law — the UK Consumer Contracts Regulations. Paragraph 4 measures the
+> cancellation deadline from the **last** delivery. Paragraph 6 measures it from the **first**. A
+> subscription ordered in one go, arriving over several days, satisfies both descriptions. Nothing in
+> the regulation says which governs.
 >
 > I didn't plant that. It's in the statute."
 
+**Stress "last" and "first"** — that contrast is the whole finding.
+
 ---
 
-## 2:00 – 2:20 · Why you can trust the quotes  (60 words)
+### Shot 6 — Why the quotes can be trusted
 
+**Run:**
 ```bash
-loophole check /tmp/tampered.json
+bash demo/06-tamper.sh
 ```
 
-*Seven loud validation errors, exit 2.*
+**What appears:** seven `quoteMismatch` errors and exit code 2. The model refuses to load.
 
-> "I changed one word of one quoted clause in that model. Every quote is checked against the source
-> document at character level, so the whole thing refuses to load. A report can quote a policy
+**Say:**
+
+> "I changed one word of one quoted clause in a copy of that model. Every quote is checked against the
+> source document at character level — so the whole thing refuses to load. A report can quote a policy
 > because it's mechanically impossible to quote it wrongly."
 
 ---
 
-## 2:20 – 2:45 · How Kiro was used  (75 words)
+### Shot 7 — How Kiro was used
 
-**Screen:** `.kiro/` tree, then `.kiro/specs/contradiction-search/tasks.md` scrolled to a deviation
-note.
+**No script — this one is in your editor.**
 
-> "Built spec-first with Kiro. Three specs — requirements, design, tasks — written before the code.
+**Do:**
+1. Show the `.kiro/` folder so the viewer sees `steering/`, `specs/`, `agents/`.
+2. Open `.kiro/specs/contradiction-search/tasks.md` and scroll to a paragraph that starts
+   **"Requirement amended after implementation"** (it's under task 4).
+3. Open `.kiro/agents/loophole.json` and point at the `"hooks"` block.
+
+**Say:**
+
+> "This was built spec-first with Kiro. Three specs — requirements, design, tasks — written before the
+> code.
 >
-> What's interesting is what they record. Every place the design was wrong is written down. The
-> counterexample minimizer was redesigned when the first real run produced ten near-identical
-> findings instead of one. Gap detection had its definition changed when a fixture proved the original
-> unsound."
+> What's interesting is what they record. Every place the design turned out wrong is written down. The
+> counterexample minimizer was redesigned when the first real run produced ten near-identical findings
+> instead of one. Gap detection had its definition changed when a fixture proved the original was
+> unsound.
+>
+> And a project agent typechecks every edit and runs the whole suite on every response."
 
-**Screen:** `.kiro/agents/loophole.json`, highlight `hooks`.
-
-> "A project agent typechecks every edit and runs the suite on every response."
+**This shot is required.** Demonstrating Kiro usage is a submission requirement.
 
 ---
 
-## 2:45 – 3:00 · Close  (55 words)
+### Shot 8 — Close
 
+**Run:**
 ```bash
-npm test
+bash demo/07-tests.sh
 ```
 
+**What appears:** `423 passed`. Takes about six seconds — let it finish on screen.
+
+**Say:**
+
 > "Four hundred and twenty-three tests. Every finding is re-derived by a verifier written separately
-> from the search before it prints. Zero runtime dependencies, no API key, fully offline. Extraction
-> from prose works with your own key — every rule grounded in verbatim text or rejected. A reviewed
-> draft, never an answer."
+> from the search before it prints. Zero runtime dependencies, no API key, completely offline.
+>
+> Extraction from prose works with your own key, and every rule it proposes has to be grounded in
+> verbatim source text or it's rejected. It gives you a reviewed draft — never an answer."
 
 ---
 
-## Notes
+## If you run over three minutes
 
-**The 1:00 beat is the strongest thing in the demo.** It's the only before/after, it's countable on
-screen (five contradictions → five resolved overlaps), and the exit code flipping from 1 to 0 is the
-one genuinely *perceptual* moment. If you cut anything, don't cut this.
+Cut in this order:
 
-**The tamper beat at 2:00 is second strongest** for the same reason: working report → seven loud
-refusals from one keystroke.
+1. Shorten shot 5 to one sentence: *"Same engine, real UK legislation — paragraph 4 says the last
+   delivery, paragraph 6 says the first, and nothing says which wins."*
+2. Drop shot 3 (the gap) and mention it in one clause during shot 2.
+3. Trim shot 1 to five seconds of scrolling.
 
-**Say the Kiro section out loud.** Demonstrating Kiro usage is a submission requirement and the
-easiest place to lose marks.
+**Never cut shot 4 or shot 7.** Shot 4 is the only before/after in the video. Shot 7 is a submission
+requirement.
 
-**Don't oversell extraction.** "A reviewed draft, never an answer" matches the README and
-`docs/extraction-log.md`. A judge who finds the video claiming more will discount both.
+---
 
-**If you overrun**, cut the reg 30 beat at 1:35 to a single sentence — but keep it, because it's the
-proof the findings aren't manufactured.
+## Before you upload
 
-**Three things must be legible:** the quoted clauses, the scenario conditions, and the exit codes.
+- [ ] Video is **3 minutes or under**
+- [ ] Text is readable at full screen
+- [ ] You said how Kiro was used (shot 7)
+- [ ] You did not claim extraction is more accurate than it is — "a reviewed draft, never an answer"
+- [ ] Uploaded to YouTube (unlisted is fine)
+- [ ] **Opened the link in a private browser window** and it played without signing in
 
-## Upload
-
-Unlisted YouTube is fine. Confirm the link plays in a private window without signing in.
+That last one matters: the rules require judges to view it without requesting access.
